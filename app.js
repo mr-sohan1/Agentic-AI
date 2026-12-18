@@ -1,14 +1,33 @@
-import Groq from "groq-sdk";
 import "dotenv/config";
+import Groq from "groq-sdk";
+import readLineSync from "readline-sync"
 
 const groq = new Groq({});
 
 export async function main() {
-  const completion = await getGroqChatCompletion();
-  console.log(completion.choices[0]?.message?.content || "");
+  console.log("Coding Assistant started! Type 'exit' anytime to stop.\n");
+  while (true){
+  const userQuestion = readLineSync.question("Ask your coding question: ").trim();
+
+  if (!userQuestion) {
+      console.log("Please enter a question (or type 'exit' to stop).\n");
+      continue;
+    }
+    else if (userQuestion.toLowerCase() === "exit") {
+      console.log("Goodbye! Assistant stopped.");
+      break;
+    }
+  try{
+        const completion = await getGroqChatCompletion(userQuestion);
+        console.log(completion.choices[0]?.message?.content || "");
+      }
+  catch (error) {
+    console.error("API Error:", error.message);
+  }
+}
 }
 
-export const getGroqChatCompletion = async () => {
+export const getGroqChatCompletion = async (userQuestion) => {
   return groq.chat.completions.create({
     
     messages: [
@@ -56,7 +75,7 @@ export const getGroqChatCompletion = async () => {
       // Set a user message for the assistant to respond to.
       {
         role: "user",
-        content: "what is array",
+        content: userQuestion,
       },
     ],
     model: "openai/gpt-oss-20b",
